@@ -1,5 +1,6 @@
 package com.cafe.controller;
 
+import com.cafe.dto.request.ForgotPasswordRequest;
 import com.cafe.dto.request.LoginRequest;
 import com.cafe.dto.request.RegisterRequest;
 import com.cafe.dto.response.LoginResponse;
@@ -41,5 +42,11 @@ public class AuthController {
             authService.savePushToken(principal.getName(), token);
         }
         return ResponseEntity.ok(Map.of("message", "Đăng ký push token thành công"));
+    }
+
+    // POST /api/auth/forgot-password
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Map<String, String>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        return ResponseEntity.ok(authService.forgotPassword(request));
     }
 }

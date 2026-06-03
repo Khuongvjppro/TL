@@ -1,5 +1,6 @@
 package com.cafe.service;
 
+import com.cafe.dto.request.ForgotPasswordRequest;
 import com.cafe.dto.request.LoginRequest;
 import com.cafe.dto.request.RegisterRequest;
 import com.cafe.dto.response.LoginResponse;
@@ -87,5 +88,22 @@ public class AuthService {
                 .orElseThrow(() -> new RuntimeException("Tài khoản không tồn tại"));
         user.setPushToken(token);
         userRepository.save(user);
+    }
+
+    @Transactional
+    public Map<String, String> forgotPassword(ForgotPasswordRequest request) {
+        User user = userRepository.findByUsername(request.getUsername())
+                .orElseThrow(() -> new RuntimeException("Tài khoản không tồn tại"));
+
+        String userPhone = user.getPhone() != null ? user.getPhone().trim() : "";
+        String reqPhone = request.getPhone() != null ? request.getPhone().trim() : "";
+
+        if (userPhone.isEmpty() || !userPhone.equals(reqPhone)) {
+            throw new RuntimeException("Số điện thoại không khớp với đăng ký của tài khoản");
+        }
+
+        user.setPassword(passwordEncoder.encode(request.getNewPassword().trim()));
+        userRepository.save(user);
+        return Map.of("message", "Đặt lại mật khẩu thành công");
     }
 }

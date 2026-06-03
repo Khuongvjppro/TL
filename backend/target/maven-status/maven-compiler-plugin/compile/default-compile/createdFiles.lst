@@ -57,6 +57,7 @@ com\cafe\dto\request\OrderRequest$OrderItemRequest.class
 com\cafe\dto\response\EmployeeResponse$EmployeeResponseBuilder.class
 com\cafe\dto\response\PaymentResponse$PaymentResponseBuilder.class
 com\cafe\dto\response\TableResponse$TableResponseBuilder.class
+com\cafe\dto\request\ForgotPasswordRequest.class
 com\cafe\entity\OrderItem.class
 com\cafe\service\AIChatService.class
 com\cafe\entity\Order.class

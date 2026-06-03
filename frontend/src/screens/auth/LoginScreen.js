@@ -126,6 +126,16 @@ export default function LoginScreen({ navigation }) {
             Chưa có tài khoản? <Text style={styles.linkTextHighlight}>Đăng ký ngay</Text>
           </Text>
         </TouchableOpacity>
+
+        {/* Navigation link to Forgot Password */}
+        <TouchableOpacity
+          style={[styles.linkBtn, { marginTop: 12 }]}
+          onPress={() => navigation.navigate("ForgotPassword")}
+        >
+          <Text style={styles.linkText}>
+            Quên mật khẩu? <Text style={styles.linkTextHighlight}>Đặt lại ngay</Text>
+          </Text>
+        </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
   );
