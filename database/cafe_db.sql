@@ -122,19 +122,19 @@ CREATE TABLE products (
     FOREIGN KEY (category_id) REFERENCES categories(id)
 );
 
-INSERT INTO products (name, price, category_id) VALUES
-('Cà phê đen',        25000,  1),
-('Cà phê sữa',        30000,  1),
-('Bạc xỉu',           32000,  1),
-('Cappuccino',         45000,  1),
-('Trà đào',            35000,  2),
-('Trà sữa trân châu',  40000,  2),
-('Trà chanh',          25000,  2),
-('Sinh tố xoài',       45000,  3),
-('Sinh tố bơ',         50000,  3),
-('Nước ép cam',        40000,  4),
-('Bánh mì bơ',         20000,  5),
-('Bánh croissant',     35000,  5);
+INSERT INTO products (name, price, image_url, category_id) VALUES
+('Cà phê đen',        25000,  'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600', 1),
+('Cà phê sữa',        30000,  'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=600', 1),
+('Bạc xỉu',           32000,  'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600', 1),
+('Cappuccino',         45000,  'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=600', 1),
+('Trà đào',            35000,  'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=600', 2),
+('Trà sữa trân châu',  40000,  'https://images.unsplash.com/photo-1541658016709-82535e94bc69?w=600', 2),
+('Trà chanh',          25000,  'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600', 2),
+('Sinh tố xoài',       45000,  'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=600', 3),
+('Sinh tố bơ',         50000,  'https://images.unsplash.com/photo-1552611052-33e04de081de?w=600', 3),
+('Nước ép cam',        40000,  'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=600', 4),
+('Bánh mì bơ',         20000,  'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600', 5),
+('Bánh croissant',     35000,  'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600', 5);
 
 -- View để đồng bộ với tên bảng menu_items theo tài liệu yêu cầu
 CREATE OR REPLACE VIEW menu_items AS

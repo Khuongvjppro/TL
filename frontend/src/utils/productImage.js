@@ -48,6 +48,8 @@ const normalizeName = (value) =>
   (value || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đ]/g, "d")
+    .replace(/[Đ]/g, "D")
     .toLowerCase();
 
 export const getProductImageUrl = (name, fallbackUrl = DEFAULT_IMAGE_URL) => {

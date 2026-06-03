@@ -10,6 +10,7 @@ import {
   Alert,
   Modal,
   Image,
+  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from "react-redux";
@@ -227,67 +228,104 @@ export default function CustomerScreen({ navigation }) {
         </TouchableOpacity>
       </Modal>
 
-      {/* 2. Search Input */}
+      {/* 2. Search Input & Filter Button */}
       <View style={styles.searchContainer}>
-        <View style={styles.searchInner}>
-          <Ionicons name="search" size={18} color="#8A8A8A" style={styles.searchIcon} />
-          <TextInput
-            placeholder="Tìm món ngon uống gì hôm nay..."
-            placeholderTextColor="#8A8A8A"
-            value={query}
-            onChangeText={setQuery}
-            style={styles.searchInput}
-          />
-          {query.length > 0 && (
-            <TouchableOpacity onPress={() => setQuery("")} style={styles.clearBtn}>
-              <Ionicons name="close-circle" size={18} color="#8A8A8A" />
-            </TouchableOpacity>
-          )}
+        <View style={styles.searchRow}>
+          <View style={styles.searchInner}>
+            <Ionicons name="search" size={18} color="#8A8A8A" style={styles.searchIcon} />
+            <TextInput
+              placeholder="Tìm món ngon uống gì hôm nay..."
+              placeholderTextColor="#8A8A8A"
+              value={query}
+              onChangeText={setQuery}
+              style={styles.searchInput}
+            />
+            {query.length > 0 && (
+              <TouchableOpacity onPress={() => setQuery("")} style={styles.clearBtn}>
+                <Ionicons name="close-circle" size={18} color="#8A8A8A" />
+              </TouchableOpacity>
+            )}
+          </View>
+          <TouchableOpacity
+            style={[styles.filterBtn, selectedCategory !== "ALL" && styles.filterBtnActive]}
+            onPress={() => setCategoryMenuOpen(true)}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name={selectedCategory === "ALL" ? "funnel-outline" : "funnel"}
+              size={20}
+              color={selectedCategory === "ALL" ? "#721827" : "#FFF"}
+            />
+          </TouchableOpacity>
         </View>
       </View>
 
-      {/* 3. Horizontal Scrollable Categories */}
-      <View style={styles.categoryContainer}>
-        <FlatList
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          data={categories}
-          keyExtractor={(item) => item}
-          renderItem={({ item }) => {
-            const isActive = selectedCategory === item;
-            let emoji = "✨";
-            if (item === "ALL") emoji = "🍽️";
-            else if (item.toLowerCase().includes("trà sữa")) emoji = "🧋";
-            else if (item.toLowerCase().includes("cà phê") || item.toLowerCase().includes("cafe")) emoji = "☕";
-            else if (item.toLowerCase().includes("trà")) emoji = "🍵";
-            else if (item.toLowerCase().includes("bánh")) emoji = "🍰";
-            else if (item.toLowerCase().includes("nước ép") || item.toLowerCase().includes("sinh tố")) emoji = "🥤";
-
-            const displayLabel = item === "ALL" ? "Tất cả" : item;
-
-            return (
-              <TouchableOpacity
-                style={[
-                  styles.categoryPill,
-                  isActive && styles.categoryPillActive,
-                ]}
-                onPress={() => setSelectedCategory(item)}
-              >
-                <Text style={styles.categoryEmoji}>{emoji}</Text>
-                <Text
-                  style={[
-                    styles.categoryPillText,
-                    isActive && styles.categoryPillTextActive,
-                  ]}
-                >
-                  {displayLabel}
-                </Text>
+      {/* Category Filter Bottom Sheet Modal */}
+      <Modal
+        visible={categoryMenuOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setCategoryMenuOpen(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalBackdrop}
+          activeOpacity={1}
+          onPress={() => setCategoryMenuOpen(false)}
+        >
+          <View style={styles.bottomSheet}>
+            <View style={styles.bottomSheetHeader}>
+              <Text style={styles.bottomSheetTitle}>Danh mục món ăn</Text>
+              <TouchableOpacity onPress={() => setCategoryMenuOpen(false)}>
+                <Ionicons name="close" size={22} color="#2E2E2E" />
               </TouchableOpacity>
-            );
-          }}
-          contentContainerStyle={styles.categoryListContent}
-        />
-      </View>
+            </View>
+            <View style={styles.bottomSheetContent}>
+              {categories.map((item) => {
+                const isActive = selectedCategory === item;
+                let emoji = "✨";
+                if (item === "ALL") emoji = "🍽️";
+                else if (item.toLowerCase().includes("trà sữa")) emoji = "🧋";
+                else if (item.toLowerCase().includes("cà phê") || item.toLowerCase().includes("cafe")) emoji = "☕";
+                else if (item.toLowerCase().includes("trà")) emoji = "🍵";
+                else if (item.toLowerCase().includes("bánh")) emoji = "🍰";
+                else if (item.toLowerCase().includes("nước ép") || item.toLowerCase().includes("sinh tố")) emoji = "🥤";
+
+                const displayLabel = item === "ALL" ? "Tất cả danh mục" : item;
+
+                return (
+                  <TouchableOpacity
+                    key={item}
+                    style={[
+                      styles.modalCategoryItem,
+                      isActive && styles.modalCategoryItemActive,
+                    ]}
+                    onPress={() => {
+                      setSelectedCategory(item);
+                      setCategoryMenuOpen(false);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <View style={styles.modalCategoryLeft}>
+                      <Text style={styles.modalCategoryEmoji}>{emoji}</Text>
+                      <Text
+                        style={[
+                          styles.modalCategoryText,
+                          isActive && styles.modalCategoryTextActive,
+                        ]}
+                      >
+                        {displayLabel}
+                      </Text>
+                    </View>
+                    {isActive && (
+                      <Ionicons name="checkmark" size={18} color="#721827" />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
       {/* 4. Filter status banner */}
       <View style={styles.summaryRow}>
@@ -515,7 +553,9 @@ const styles = StyleSheet.create({
   dropdownMetaLight: { marginTop: 1, fontSize: 11, color: "#D4526A", fontWeight: "600" },
   
   searchContainer: { paddingHorizontal: 16, paddingTop: 16 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   searchInner: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFF",
@@ -533,30 +573,88 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, paddingVertical: 12, fontSize: 14, color: "#2E2E2E", fontWeight: "500" },
   clearBtn: { padding: 4 },
   
-  categoryContainer: { paddingTop: 14, paddingBottom: 6 },
-  categoryListContent: { paddingHorizontal: 16, gap: 10 },
-  categoryPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFF",
+  filterBtn: {
+    width: 48,
+    height: 48,
     borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderWidth: 1,
+    backgroundColor: "#FFF",
+    borderWidth: 1.5,
     borderColor: "#E8DFE0",
+    alignItems: "center",
+    justifyContent: "center",
     shadowColor: "#721827",
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
   },
-  categoryPillActive: {
+  filterBtnActive: {
     backgroundColor: "#721827",
     borderColor: "#721827",
   },
-  categoryEmoji: { fontSize: 16, marginRight: 6 },
-  categoryPillText: { fontSize: 13.5, color: "#721827", fontWeight: "700" },
-  categoryPillTextActive: { color: "#FFF", fontWeight: "800" },
+
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(28, 17, 8, 0.45)",
+    justifyContent: "flex-end",
+  },
+  bottomSheet: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    padding: 20,
+    paddingBottom: Platform.OS === "ios" ? 40 : 24,
+    maxHeight: "80%",
+  },
+  bottomSheetHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F4EDE4",
+    paddingBottom: 14,
+    marginBottom: 10,
+  },
+  bottomSheetTitle: {
+    fontSize: 18,
+    fontWeight: "900",
+    color: "#721827",
+  },
+  bottomSheetContent: {
+    paddingVertical: 6,
+  },
+  modalCategoryItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    marginBottom: 8,
+    backgroundColor: "#FCF9FA",
+  },
+  modalCategoryItemActive: {
+    backgroundColor: "#FAF0F1",
+    borderWidth: 1,
+    borderColor: "#EAD6D8",
+  },
+  modalCategoryLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  modalCategoryEmoji: {
+    fontSize: 18,
+  },
+  modalCategoryText: {
+    fontSize: 14.5,
+    color: "#2E2E2E",
+    fontWeight: "700",
+  },
+  modalCategoryTextActive: {
+    color: "#721827",
+    fontWeight: "900",
+  },
   
   summaryRow: {
     flexDirection: "row",
