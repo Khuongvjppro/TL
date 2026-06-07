@@ -18,3 +18,6 @@ export const getRangeReport = ({ startDate, endDate } = {}) =>
       ...(endDate ? { endDate } : {}),
     },
   });
+
+export const getYearlyReport = (year) =>
+  api.get("/reports/yearly", { params: year ? { year } : {} });

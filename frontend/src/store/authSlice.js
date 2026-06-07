@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { login as loginApi } from "../api/authApi";
+import { login as loginApi, updateProfile as updateProfileApi } from "../api/authApi";
 import { sanitizeUser } from "../utils/userDisplay";
 
 // Async action: Đăng nhập
@@ -39,6 +39,29 @@ export const logoutUser = createAsyncThunk("auth/logout", async () => {
   await AsyncStorage.removeItem("user");
   return null;
 });
+
+// Async action: Cập nhật thông tin cá nhân
+export const updateUserProfile = createAsyncThunk(
+  "auth/updateUserProfile",
+  async (profileData, thunkAPI) => {
+    try {
+      const res = await updateProfileApi(profileData);
+      const data = sanitizeUser(res.data);
+      
+      const rawUser = await AsyncStorage.getItem("user");
+      let currentUser = {};
+      if (rawUser) {
+        currentUser = JSON.parse(rawUser);
+      }
+      
+      const updatedUser = { ...currentUser, ...data };
+      await AsyncStorage.setItem("user", JSON.stringify(updatedUser));
+      return updatedUser;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.message);
+    }
+  }
+);
 
 const authSlice = createSlice({
   name: "auth",
@@ -80,6 +103,19 @@ const authSlice = createSlice({
         state.user = null;
         state.token = null;
         state.error = null;
+      })
+      .addCase(updateUserProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateUserProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+        state.error = null;
+      })
+      .addCase(updateUserProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       });
   },
 });

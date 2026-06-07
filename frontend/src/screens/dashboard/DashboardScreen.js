@@ -11,7 +11,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { logoutUser } from "../../store/authSlice";
 import { fetchProducts } from "../../store/productSlice";
 import { fetchTables } from "../../store/tableSlice";
-import { fetchDailyReport, fetchMonthlyReport } from "../../store/reportSlice";
+import { fetchDailyReport, fetchMonthlyReport, fetchYearlyReport } from "../../store/reportSlice";
 import { Ionicons } from "@expo/vector-icons";
 import {
   getDisplayName,
@@ -24,7 +24,7 @@ export default function DashboardScreen({ navigation }) {
   const { user } = useSelector((state) => state.auth);
   const products = useSelector((state) => state.products.list);
   const tables = useSelector((state) => state.tables.list);
-  const { daily, monthly } = useSelector((state) => state.reports);
+  const { daily, monthly, yearly } = useSelector((state) => state.reports);
   const [activePeriod, setActivePeriod] = useState("DAILY");
 
   useEffect(() => {
@@ -32,9 +32,15 @@ export default function DashboardScreen({ navigation }) {
     dispatch(fetchTables());
     dispatch(fetchDailyReport());
     dispatch(fetchMonthlyReport());
+    dispatch(fetchYearlyReport());
   }, [dispatch]);
 
-  const report = activePeriod === "DAILY" ? daily : monthly;
+  const report =
+    activePeriod === "DAILY"
+      ? daily
+      : activePeriod === "MONTHLY"
+      ? monthly
+      : yearly;
   const completedRevenue = report?.totalRevenue || 0;
   const totalOrders = report?.totalOrders || 0;
   const completedOrders = report?.completedOrders || 0;
@@ -93,10 +99,14 @@ export default function DashboardScreen({ navigation }) {
       {/* Period Selection and Title */}
       <View style={styles.sectionHeaderRow}>
         <Text style={styles.sectionTitle}>
-          {activePeriod === "DAILY" ? "Tổng quan hôm nay" : "Tổng quan tháng này"}
+          {activePeriod === "DAILY"
+            ? "Tổng quan hôm nay"
+            : activePeriod === "MONTHLY"
+            ? "Tổng quan tháng này"
+            : "Tổng quan năm nay"}
         </Text>
         <View style={styles.periodRow}>
-          {["DAILY", "MONTHLY"].map((key) => {
+          {["DAILY", "MONTHLY", "YEARLY"].map((key) => {
             const isActive = activePeriod === key;
             return (
               <TouchableOpacity
@@ -114,7 +124,7 @@ export default function DashboardScreen({ navigation }) {
                     isActive && styles.periodChipTextActive,
                   ]}
                 >
-                  {key === "DAILY" ? "Ngày" : "Tháng"}
+                  {key === "DAILY" ? "Ngày" : key === "MONTHLY" ? "Tháng" : "Năm"}
                 </Text>
               </TouchableOpacity>
             );

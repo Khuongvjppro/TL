@@ -3,7 +3,9 @@ package com.cafe.service;
 import com.cafe.dto.request.ForgotPasswordRequest;
 import com.cafe.dto.request.LoginRequest;
 import com.cafe.dto.request.RegisterRequest;
+import com.cafe.dto.request.ProfileRequest;
 import com.cafe.dto.response.LoginResponse;
+import com.cafe.dto.response.UserProfileResponse;
 import com.cafe.entity.Role;
 import com.cafe.entity.User;
 import com.cafe.repository.RoleRepository;
@@ -58,6 +60,14 @@ public class AuthService {
                 .username(user.getUsername())
                 .fullName(user.getFullName())
                 .role(user.getRole().getName())
+                .phone(user.getPhone())
+                .deliveryAddress(user.getDeliveryAddress())
+                .provinceCode(user.getProvinceCode())
+                .provinceName(user.getProvinceName())
+                .districtCode(user.getDistrictCode())
+                .districtName(user.getDistrictName())
+                .wardCode(user.getWardCode())
+                .wardName(user.getWardName())
                 .build();
     }
 
@@ -105,5 +115,58 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.getNewPassword().trim()));
         userRepository.save(user);
         return Map.of("message", "Đặt lại mật khẩu thành công");
+    }
+
+    public UserProfileResponse getProfile(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Tài khoản không tồn tại"));
+
+        return UserProfileResponse.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .fullName(user.getFullName())
+                .role(user.getRole().getName())
+                .phone(user.getPhone())
+                .deliveryAddress(user.getDeliveryAddress())
+                .provinceCode(user.getProvinceCode())
+                .provinceName(user.getProvinceName())
+                .districtCode(user.getDistrictCode())
+                .districtName(user.getDistrictName())
+                .wardCode(user.getWardCode())
+                .wardName(user.getWardName())
+                .build();
+    }
+
+    @Transactional
+    public UserProfileResponse updateProfile(String username, ProfileRequest request) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Tài khoản không tồn tại"));
+
+        user.setFullName(request.getFullName().trim());
+        user.setPhone(request.getPhone() != null ? request.getPhone().trim() : null);
+        user.setDeliveryAddress(request.getDeliveryAddress() != null ? request.getDeliveryAddress().trim() : null);
+        user.setProvinceCode(request.getProvinceCode());
+        user.setProvinceName(request.getProvinceName());
+        user.setDistrictCode(request.getDistrictCode());
+        user.setDistrictName(request.getDistrictName());
+        user.setWardCode(request.getWardCode());
+        user.setWardName(request.getWardName());
+
+        userRepository.save(user);
+
+        return UserProfileResponse.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .fullName(user.getFullName())
+                .role(user.getRole().getName())
+                .phone(user.getPhone())
+                .deliveryAddress(user.getDeliveryAddress())
+                .provinceCode(user.getProvinceCode())
+                .provinceName(user.getProvinceName())
+                .districtCode(user.getDistrictCode())
+                .districtName(user.getDistrictName())
+                .wardCode(user.getWardCode())
+                .wardName(user.getWardName())
+                .build();
     }
 }

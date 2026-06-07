@@ -3,15 +3,15 @@ package com.cafe.controller;
 import com.cafe.dto.request.ForgotPasswordRequest;
 import com.cafe.dto.request.LoginRequest;
 import com.cafe.dto.request.RegisterRequest;
+import com.cafe.dto.request.ProfileRequest;
 import com.cafe.dto.response.LoginResponse;
+import com.cafe.dto.response.UserProfileResponse;
 import com.cafe.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 import java.util.Map;
 
@@ -48,5 +48,23 @@ public class AuthController {
     @PostMapping("/forgot-password")
     public ResponseEntity<Map<String, String>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
         return ResponseEntity.ok(authService.forgotPassword(request));
+    }
+
+    // GET /api/auth/profile
+    @GetMapping("/profile")
+    public ResponseEntity<UserProfileResponse> getProfile(Principal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(authService.getProfile(principal.getName()));
+    }
+
+    // PUT /api/auth/profile
+    @PutMapping("/profile")
+    public ResponseEntity<UserProfileResponse> updateProfile(@Valid @RequestBody ProfileRequest request, Principal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(authService.updateProfile(principal.getName(), request));
     }
 }

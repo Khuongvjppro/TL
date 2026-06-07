@@ -84,17 +84,21 @@ export default function CustomerCartScreen({ navigation }) {
         const data = await response.json();
         setProvinces(data);
         
-        // Find HCMC by default and set it
-        const hcmc = data.find(p => p.name.includes("Hồ Chí Minh"));
-        if (hcmc) {
-          setSelectedProvince(hcmc);
+        if (user && user.provinceCode && user.provinceName) {
+          setSelectedProvince({ code: Number(user.provinceCode), name: user.provinceName });
+        } else {
+          // Find HCMC by default and set it
+          const hcmc = data.find(p => p.name.includes("Hồ Chí Minh"));
+          if (hcmc) {
+            setSelectedProvince(hcmc);
+          }
         }
       } catch (error) {
         console.error("Lỗi tải tỉnh thành: ", error);
       }
     };
     loadProvinces();
-  }, []);
+  }, [user]);
 
   // Fetch districts based on selected province
   useEffect(() => {
@@ -110,6 +114,15 @@ export default function CustomerCartScreen({ navigation }) {
         const loadedDistricts = data.districts || [];
         setDistricts(loadedDistricts);
 
+        // If the province matches user's saved province, default to user's saved district
+        if (user && user.provinceCode == selectedProvince.code && user.districtCode && user.districtName) {
+          const matched = loadedDistricts.find(d => d.code == user.districtCode);
+          if (matched) {
+            setSelectedDistrict(matched);
+            return;
+          }
+        }
+
         // If the province is HCMC, default to "Quận 1"
         if (selectedProvince.name.includes("Hồ Chí Minh")) {
           const q1 = loadedDistricts.find(d => d.name === "Quận 1");
@@ -122,7 +135,7 @@ export default function CustomerCartScreen({ navigation }) {
       }
     };
     loadDistricts();
-  }, [selectedProvince]);
+  }, [selectedProvince, user]);
 
   // Fetch wards based on selected district
   useEffect(() => {
@@ -137,12 +150,20 @@ export default function CustomerCartScreen({ navigation }) {
         const data = await response.json();
         const loadedWards = data.wards || [];
         setWards(loadedWards);
+
+        // If the district matches user's saved district, default to user's saved ward
+        if (user && user.districtCode == selectedDistrict.code && user.wardCode && user.wardName) {
+          const matched = loadedWards.find(w => w.code == user.wardCode);
+          if (matched) {
+            setSelectedWard(matched);
+          }
+        }
       } catch (error) {
         console.error("Lỗi tải phường xã: ", error);
       }
     };
     loadWards();
-  }, [selectedDistrict]);
+  }, [selectedDistrict, user]);
 
   const filteredProvinces = useMemo(() => {
     return provinces.filter((p) =>
@@ -187,6 +208,7 @@ export default function CustomerCartScreen({ navigation }) {
     if (!user) return;
     setRecipientName((prev) => prev || user.fullName || "");
     setRecipientPhone((prev) => prev || user.phone || "");
+    setDetailAddress((prev) => prev || user.deliveryAddress || "");
   }, [user]);
 
   const cartItems = useMemo(() => {
@@ -420,44 +442,38 @@ export default function CustomerCartScreen({ navigation }) {
             </TouchableOpacity>
 
             {/* Bộ chọn Quận/Huyện */}
-            {selectedProvince ? (
-              <>
-                <View style={styles.selectorLabelContainer}>
-                  <Text style={styles.fieldLabel}>Quận / Huyện</Text>
-                </View>
-                <TouchableOpacity
-                  style={styles.pickerContainer}
-                  onPress={() => setDistrictModalVisible(true)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="map-outline" size={16} color="#8A8A8A" style={styles.inputIcon} />
-                  <Text style={[styles.pickerText, !selectedDistrict && styles.placeholderText]}>
-                    {selectedDistrict ? selectedDistrict.name : "Chọn Quận / Huyện"}
-                  </Text>
-                  <Ionicons name="chevron-down" size={16} color="#8A8A8A" />
-                </TouchableOpacity>
-              </>
-            ) : null}
+            <View style={styles.selectorLabelContainer}>
+              <Text style={styles.fieldLabel}>Quận / Huyện</Text>
+            </View>
+            <TouchableOpacity
+              style={[styles.pickerContainer, !selectedProvince && styles.pickerDisabled]}
+              onPress={() => selectedProvince && setDistrictModalVisible(true)}
+              disabled={!selectedProvince}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="map-outline" size={16} color="#8A8A8A" style={styles.inputIcon} />
+              <Text style={[styles.pickerText, !selectedDistrict && styles.placeholderText]}>
+                {selectedDistrict ? selectedDistrict.name : "Chọn Quận / Huyện"}
+              </Text>
+              <Ionicons name="chevron-down" size={16} color="#8A8A8A" />
+            </TouchableOpacity>
 
             {/* Bộ chọn Phường/Xã */}
-            {selectedDistrict ? (
-              <>
-                <View style={styles.selectorLabelContainer}>
-                  <Text style={styles.fieldLabel}>Phường / Xã</Text>
-                </View>
-                <TouchableOpacity
-                  style={styles.pickerContainer}
-                  onPress={() => setWardModalVisible(true)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="pin-outline" size={16} color="#8A8A8A" style={styles.inputIcon} />
-                  <Text style={[styles.pickerText, !selectedWard && styles.placeholderText]}>
-                    {selectedWard ? selectedWard.name : "Chọn Phường / Xã"}
-                  </Text>
-                  <Ionicons name="chevron-down" size={16} color="#8A8A8A" />
-                </TouchableOpacity>
-              </>
-            ) : null}
+            <View style={styles.selectorLabelContainer}>
+              <Text style={styles.fieldLabel}>Phường / Xã</Text>
+            </View>
+            <TouchableOpacity
+              style={[styles.pickerContainer, !selectedDistrict && styles.pickerDisabled]}
+              onPress={() => selectedDistrict && setWardModalVisible(true)}
+              disabled={!selectedDistrict}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="pin-outline" size={16} color="#8A8A8A" style={styles.inputIcon} />
+              <Text style={[styles.pickerText, !selectedWard && styles.placeholderText]}>
+                {selectedWard ? selectedWard.name : "Chọn Phường / Xã"}
+              </Text>
+              <Ionicons name="chevron-down" size={16} color="#8A8A8A" />
+            </TouchableOpacity>
 
             <View style={styles.selectorLabelContainer}>
               <Text style={styles.fieldLabel}>Địa chỉ chi tiết (Số nhà, tên đường...)</Text>
@@ -1134,6 +1150,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 12,
     marginBottom: 12,
+  },
+  pickerDisabled: {
+    backgroundColor: "#F2EFF0",
+    borderColor: "#E0D5D6",
+    opacity: 0.6,
   },
   pickerText: {
     flex: 1,

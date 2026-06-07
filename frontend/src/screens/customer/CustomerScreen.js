@@ -71,6 +71,24 @@ export default function CustomerScreen({ navigation }) {
   const userMenuItems = user
     ? [
         {
+          id: "profile",
+          iconName: "person-outline",
+          iconColor: "#721827",
+          iconBackgroundStyle: [
+            styles.dropdownItemIcon,
+            styles.dropdownItemIconLight,
+          ],
+          containerStyle: styles.dropdownItem,
+          title: "Thông tin cá nhân",
+          description: "Xem và cập nhật địa chỉ",
+          titleStyle: styles.dropdownText,
+          descriptionStyle: styles.dropdownMeta,
+          onPress: () => {
+            closeUserMenu();
+            navigation.navigate("Profile");
+          },
+        },
+        {
           id: "logout",
           iconName: "log-out-outline",
           iconColor: "#fff",
@@ -160,24 +178,7 @@ export default function CustomerScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
-        {/* Loyalty Card */}
-        <View style={styles.loyaltyCard}>
-          <View style={styles.loyaltyInfo}>
-            <View style={styles.loyaltyBadgeRow}>
-              <Ionicons name="ribbon" size={16} color="#D4526A" />
-              <Text style={styles.loyaltyBadgeText}>
-                {user ? "Thành viên Vàng" : "Khách hàng mới"}
-              </Text>
-            </View>
-            <Text style={styles.loyaltyPoints}>
-              {user ? "120 điểm • ⭐️ Cấp 5" : "Đăng nhập để nhận điểm 🎁"}
-            </Text>
-          </View>
-          <View style={styles.loyaltyPromo}>
-            <Text style={styles.loyaltyPromoText}>HELLO30</Text>
-            <Text style={styles.loyaltyPromoSub}>Mã giảm 30%</Text>
-          </View>
-        </View>
+
       </View>
 
       {/* User Dropdown Menu Modal */}

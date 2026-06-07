@@ -1,12 +1,15 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export const BASE_URL = "http://192.168.1.235:8080/api";
+export const BASE_URL = "https://alodially-caryatidal-keiko.ngrok-free.dev/api";
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
   timeout: 10000,
-  headers: { "Content-Type": "application/json" },
+  headers: { 
+    "Content-Type": "application/json",
+    "ngrok-skip-browser-warning": "true"
+  },
 });
 
 // Tự động đính kèm token vào mỗi request

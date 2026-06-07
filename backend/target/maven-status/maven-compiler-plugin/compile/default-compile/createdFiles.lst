@@ -11,6 +11,7 @@ com\cafe\dto\response\VnpayCreateResponse.class
 com\cafe\dto\request\CancelOrderItemRequest.class
 com\cafe\dto\response\AIChatResponse.class
 com\cafe\dto\request\VnpayCreateRequest.class
+com\cafe\dto\response\UserProfileResponse$UserProfileResponseBuilder.class
 com\cafe\controller\ProductController.class
 com\cafe\dto\response\ReportResponse$ReportResponseBuilder.class
 com\cafe\entity\Payment$PaymentMethod.class
@@ -48,6 +49,7 @@ com\cafe\service\OrderService.class
 com\cafe\dto\response\OrderResponse$OrderItemResponse.class
 com\cafe\dto\request\EmployeeRequest.class
 com\cafe\entity\Employee$EmployeeStatus.class
+com\cafe\repository\PaymentRepository$MonthlyRevenueProjection.class
 com\cafe\config\WebSocketConfig.class
 com\cafe\entity\OrderItem$OrderItemBuilder.class
 com\cafe\config\SecurityConfig.class
@@ -78,13 +80,16 @@ com\cafe\dto\response\PaymentResponse.class
 com\cafe\service\ReportService.class
 com\cafe\repository\OrderItemRepository.class
 com\cafe\dto\response\OrderResponse$OrderResponseBuilder.class
+com\cafe\dto\request\ProfileRequest.class
 com\cafe\dto\response\AIChatResponse$AIChatResponseBuilder.class
 com\cafe\dto\response\VnpayCreateResponse$VnpayCreateResponseBuilder.class
 com\cafe\dto\response\ReportResponse$SeriesPoint$SeriesPointBuilder.class
 com\cafe\entity\CafeTable$TableStatus.class
 com\cafe\service\EmployeeService.class
 com\cafe\security\JwtUtil.class
+com\cafe\dto\request\ProfileRequest$ProfileRequestBuilder.class
 com\cafe\service\AuthService.class
+com\cafe\dto\response\UserProfileResponse.class
 com\cafe\dto\request\RegisterRequest.class
 com\cafe\service\RealtimeEventService.class
 com\cafe\dto\request\PaymentRequest.class

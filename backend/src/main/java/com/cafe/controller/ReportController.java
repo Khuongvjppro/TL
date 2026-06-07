@@ -36,6 +36,13 @@ public class ReportController {
         return ResponseEntity.ok(reportService.getMonthlyReport(year, month));
     }
 
+    @GetMapping("/yearly")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public ResponseEntity<ReportResponse> yearly(
+            @RequestParam(required = false) Integer year) {
+        return ResponseEntity.ok(reportService.getYearlyReport(year));
+    }
+
     @GetMapping("/range")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<ReportResponse> range(

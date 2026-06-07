@@ -25,6 +25,27 @@ public class User {
     @Column(length = 15)
     private String phone;
 
+    @Column(name = "delivery_address", columnDefinition = "TEXT")
+    private String deliveryAddress;
+
+    @Column(name = "province_code", length = 20)
+    private String provinceCode;
+
+    @Column(name = "province_name", length = 100)
+    private String provinceName;
+
+    @Column(name = "district_code", length = 20)
+    private String districtCode;
+
+    @Column(name = "district_name", length = 100)
+    private String districtName;
+
+    @Column(name = "ward_code", length = 20)
+    private String wardCode;
+
+    @Column(name = "ward_name", length = 100)
+    private String wardName;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;

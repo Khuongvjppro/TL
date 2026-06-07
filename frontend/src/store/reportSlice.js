@@ -3,6 +3,7 @@ import {
   getDailyReport,
   getMonthlyReport,
   getRangeReport,
+  getYearlyReport,
 } from "../api/reportApi";
 
 export const fetchDailyReport = createAsyncThunk(
@@ -41,11 +42,24 @@ export const fetchRangeReport = createAsyncThunk(
   },
 );
 
+export const fetchYearlyReport = createAsyncThunk(
+  "reports/fetchYearly",
+  async (year, thunkAPI) => {
+    try {
+      const res = await getYearlyReport(year);
+      return res.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.message);
+    }
+  },
+);
+
 const reportSlice = createSlice({
   name: "reports",
   initialState: {
     daily: null,
     monthly: null,
+    yearly: null,
     range: null,
     loading: false,
     error: null,
@@ -74,6 +88,18 @@ const reportSlice = createSlice({
         state.monthly = action.payload;
       })
       .addCase(fetchMonthlyReport.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(fetchYearlyReport.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchYearlyReport.fulfilled, (state, action) => {
+        state.loading = false;
+        state.yearly = action.payload;
+      })
+      .addCase(fetchYearlyReport.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

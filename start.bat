@@ -27,6 +27,11 @@ echo.
 echo [2/3] Khoi dong Backend (Spring Boot - port 8080)...
 start "BACKEND" cmd /k "color 0B && echo === SPRING BOOT BACKEND === && cd /d G:\TL\backend && set PATH=G:\TL\maven\apache-maven-3.9.6\bin;%PATH% && mvn spring-boot:run"
 
+:: Chạy Ngrok trong cửa sổ mới
+echo.
+echo [2.5/3] Khoi dong Ngrok Tunnel...
+start "NGROK" cmd /k "color 0D && echo === NGROK TUNNEL === && cd /d G:\TL && run-ngrok.bat"
+
 :: Đợi backend khởi động
 echo  Doi backend khoi dong (15 giay)...
 timeout /t 15 /nobreak >nul

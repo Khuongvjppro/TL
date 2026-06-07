@@ -53,6 +53,14 @@ public class ReportService {
         return buildReport(Report.PeriodType.MONTHLY, ym.toString(), from, to, true);
     }
 
+    public ReportResponse getYearlyReport(Integer year) {
+        int targetYear = year == null ? LocalDate.now().getYear() : year;
+        LocalDateTime from = LocalDateTime.of(targetYear, 1, 1, 0, 0, 0);
+        LocalDateTime to = LocalDateTime.of(targetYear, 12, 31, 23, 59, 59, 999_999_999);
+
+        return buildReport(Report.PeriodType.YEARLY, String.valueOf(targetYear), from, to, true);
+    }
+
     public ReportResponse getRangeReport(LocalDate startDate, LocalDate endDate) {
         LocalDate start = startDate == null ? LocalDate.now().minusDays(6) : startDate;
         LocalDate end = endDate == null ? LocalDate.now() : endDate;
@@ -158,6 +166,9 @@ public class ReportService {
         } else if (periodType == Report.PeriodType.MONTHLY) {
             prevFrom = from.minusMonths(1);
             prevTo = to.minusMonths(1);
+        } else if (periodType == Report.PeriodType.YEARLY) {
+            prevFrom = from.minusYears(1);
+            prevTo = to.minusYears(1);
         } else {
             long days = ChronoUnit.DAYS.between(from.toLocalDate(), to.toLocalDate()) + 1;
             LocalDate prevEnd = from.toLocalDate().minusDays(1);
@@ -191,6 +202,24 @@ public class ReportService {
                 BigDecimal value = byHour.getOrDefault(hour, BigDecimal.ZERO);
                 result.add(ReportResponse.SeriesPoint.builder()
                     .label(String.format("%02d:00", hour))
+                    .value(value)
+                    .build());
+            }
+            return result;
+        }
+
+        if (periodType == Report.PeriodType.YEARLY) {
+            Map<Integer, BigDecimal> byMonth = new HashMap<>();
+            for (PaymentRepository.MonthlyRevenueProjection row :
+                    paymentRepository.sumRevenueByMonth(from, to)) {
+                byMonth.put(row.getMonth(), row.getTotalRevenue());
+            }
+
+            List<ReportResponse.SeriesPoint> result = new ArrayList<>();
+            for (int month = 1; month <= 12; month++) {
+                BigDecimal value = byMonth.getOrDefault(month, BigDecimal.ZERO);
+                result.add(ReportResponse.SeriesPoint.builder()
+                    .label("T" + month)
                     .value(value)
                     .build());
             }

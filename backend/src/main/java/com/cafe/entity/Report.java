@@ -71,6 +71,6 @@ public class Report {
     }
 
     public enum PeriodType {
-        DAILY, MONTHLY, RANGE
+        DAILY, MONTHLY, YEARLY, RANGE
     }
 }

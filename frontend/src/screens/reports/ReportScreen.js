@@ -14,6 +14,7 @@ import {
   fetchDailyReport,
   fetchMonthlyReport,
   fetchRangeReport,
+  fetchYearlyReport,
 } from "../../store/reportSlice";
 import { logoutUser } from "../../store/authSlice";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,6 +23,7 @@ import { getDisplayName, getRoleLabel } from "../../utils/userDisplay";
 const tabOptions = [
   { key: "DAILY", label: "Theo ngày" },
   { key: "MONTHLY", label: "Theo tháng" },
+  { key: "YEARLY", label: "Theo năm" },
   { key: "RANGE", label: "Theo khoảng" },
 ];
 
@@ -29,7 +31,7 @@ const formatCurrency = (value) => Number(value || 0).toLocaleString();
 
 export default function ReportScreen({ navigation }) {
   const dispatch = useDispatch();
-  const { daily, monthly, range, loading } = useSelector(
+  const { daily, monthly, yearly, range, loading } = useSelector(
     (state) => state.reports,
   );
   const user = useSelector((state) => state.auth.user);
@@ -48,13 +50,15 @@ export default function ReportScreen({ navigation }) {
   useEffect(() => {
     dispatch(fetchDailyReport());
     dispatch(fetchMonthlyReport());
+    dispatch(fetchYearlyReport());
   }, [dispatch]);
 
   const report = useMemo(() => {
     if (activeTab === "DAILY") return daily;
     if (activeTab === "MONTHLY") return monthly;
+    if (activeTab === "YEARLY") return yearly;
     return range;
-  }, [activeTab, daily, monthly, range]);
+  }, [activeTab, daily, monthly, yearly, range]);
 
   const completionRate = useMemo(() => {
     if (!report || !report.totalOrders) return 0;

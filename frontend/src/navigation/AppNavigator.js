@@ -5,6 +5,7 @@ import { loadUser } from "../store/authSlice";
 import AuthNavigator from "./AuthNavigator";
 import MainNavigator from "./MainNavigator";
 import VnpayWebViewScreen from "../screens/orders/VnpayWebViewScreen";
+import ProfileScreen from "../screens/customer/ProfileScreen";
 import { ActivityIndicator, View } from "react-native";
 
 const Stack = createNativeStackNavigator();
@@ -30,6 +31,7 @@ export default function AppNavigator() {
       <Stack.Screen name="Main" component={MainNavigator} />
       <Stack.Screen name="Auth" component={AuthNavigator} />
       <Stack.Screen name="VnpayWebView" component={VnpayWebViewScreen} />
+      <Stack.Screen name="Profile" component={ProfileScreen} />
     </Stack.Navigator>
   );
 }
