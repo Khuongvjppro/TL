@@ -1,7 +1,11 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export const BASE_URL = "https://alodially-caryatidal-keiko.ngrok-free.dev/api";
+// Thay đổi PRODUCTION_URL thành link Render thật của bạn sau khi deploy backend thành công
+const PRODUCTION_URL = "https://your-cafe-backend.onrender.com/api"; 
+const DEVELOPMENT_URL = "https://alodially-caryatidal-keiko.ngrok-free.dev/api";
+
+export const BASE_URL = __DEV__ ? DEVELOPMENT_URL : PRODUCTION_URL;
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
