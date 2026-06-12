@@ -39,7 +39,7 @@ timeout /t 15 /nobreak >nul
 :: Chạy Frontend trong cửa sổ mới
 echo.
 echo [3/3] Khoi dong Frontend (Expo React Native)...
-start "FRONTEND" cmd /k "color 0E && echo === EXPO FRONTEND === && cd /d G:\TL\frontend && npx expo start"
+start "FRONTEND" cmd /k "color 0E && echo === EXPO FRONTEND === && cd /d G:\TL\frontend && npx expo start --tunnel"
 
 echo.
 echo ============================================
